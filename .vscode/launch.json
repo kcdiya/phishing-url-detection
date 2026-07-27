@@ -1,0 +1,41 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run: Full Pipeline",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/run_pipeline.py",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Debug: Preprocess",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "src.data.preprocess",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Debug: Train Ensemble",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "src.training.train_ensemble",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Debug: Evaluate",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "src.evaluation.evaluate",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Run: API server",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["api.main:app", "--reload", "--port", "8000"],
+      "console": "integratedTerminal"
+    }
+  ]
+}

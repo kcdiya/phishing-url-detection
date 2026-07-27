@@ -1,0 +1,121 @@
+# =========================================================================
+# Central configuration for the Phishing URL Detection pipeline
+# Every script reads this file via src/utils/config.py -> load_config()
+# =========================================================================
+
+seed: 42
+
+paths:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  external_dir: "data/external"
+  saved_models_dir: "saved_models"
+  results_dir: "results"
+  figures_dir: "results/figures"
+  metrics_dir: "results/metrics"
+  logs_dir: "logs"
+
+data:
+  phishtank_file: "phishtank.csv"
+  openphish_file: "openphish.txt"
+  tranco_file: "tranco_benign.csv"
+  uci_file: "uci_phishing.csv"
+  train_split: 0.70
+  val_split: 0.15
+  test_split: 0.15
+  max_url_length: 200          # characters, padded/truncated
+  min_url_length: 4
+
+tokenizer:
+  vocab_size: 128               # printable-ASCII char vocab + PAD/UNK
+  oov_token: "<UNK>"
+  pad_token: "<PAD>"
+
+lexical_features:
+  - url_length
+  - hostname_length
+  - path_length
+  - num_dots
+  - num_hyphens
+  - num_digits
+  - num_special_chars
+  - num_subdomains
+  - path_depth
+  - has_https
+  - has_ip_address
+  - has_at_symbol
+  - has_double_slash_redirect
+  - num_suspicious_words
+  - shannon_entropy
+  - digit_letter_ratio
+
+cnn:
+  embedding_dim: 32
+  filters: 64
+  kernel_sizes: [3, 5, 7]        # multi-scale branches
+  dropout: 0.4
+  dense_units: 128
+  learning_rate: 0.001
+  batch_size: 128
+  epochs: 25
+  patience: 5
+
+autoencoder:
+  latent_dim: 32
+  encoder_filters: [64, 32]
+  kernel_size: 5
+  dropout: 0.2
+  learning_rate: 0.001
+  batch_size: 128
+  epochs: 30
+  patience: 5
+  anomaly_percentile_threshold: 95   # reconstruction error percentile on val benign set
+
+genetic_algorithm:
+  population_size: 100
+  generations: 50
+  tournament_k: 5
+  crossover_type: "two_point"
+  mutation_rate: 0.01
+  lambda_penalty: 0.02          # penalises feature-set size in fitness = F1 - lambda*(k/total)
+  cv_folds: 3
+
+ensemble:
+  cnn_weight: 0.60
+  cae_weight: 0.25
+  lexical_weight: 0.15
+  classifier: "gradient_boosting"   # meta-classifier trained on weighted concatenated inputs
+  quantize_int8: true
+
+ewc:
+  enabled: false
+  lambda_ewc: 400
+  fisher_samples: 200
+
+baselines:
+  random_forest:
+    n_estimators: 300
+    max_depth: 20
+  svm:
+    kernel: "rbf"
+    C: 1.0
+    gamma: "scale"
+  dnn:
+    hidden_units: [256, 128, 64]
+    dropout: 0.3
+    learning_rate: 0.001
+    batch_size: 128
+    epochs: 25
+    patience: 5
+
+evaluation:
+  cv_folds: 10
+  latency_num_requests: 500
+  target_latency_ms: 50
+  target_accuracy: 0.97
+  target_fpr: 0.02
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  model_path: "saved_models/ensemble_bundle.joblib"
